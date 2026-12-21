@@ -1,0 +1,8 @@
+# ZWRT G7615A:
+#   Target System : ZTE SoCs           -> CONFIG_TARGET_zte=y
+#   Subtarget     : ZX279133 boards    -> CONFIG_TARGET_zte_zx279133=y
+#   Profile       : ZTE ZXHN G7615A    -> CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615a=y
+# Only this single device profile is built (no TARGET_MULTI_PROFILE).
+CONFIG_TARGET_zte=y
+CONFIG_TARGET_zte_zx279133=y
+CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615a=y

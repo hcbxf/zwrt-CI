@@ -1,0 +1,11 @@
+# 编译加速：启用 ccache（配合 GitHub Actions 缓存跨构建复用）
+CONFIG_DEVEL=y
+CONFIG_CCACHE=y
+
+# 默认中文 LuCI 界面
+CONFIG_LUCI_LANG_zh_Hans=y
+
+# 如需固化更多软件包，直接在下方按 OpenWrt .config 语法追加；
+# 也可以在手动运行工作流时通过 PACKAGE 输入参数临时追加，例如：
+# CONFIG_PACKAGE_luci-app-ttyd=y
+# CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
