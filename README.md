@@ -48,7 +48,7 @@
 
 | 工作流 | 触发方式 | 说明 |
 | :--- | :--- | :--- |
-| `ZWRT-G7615A.yml` | 每天北京时间 `04:30` 定时运行；`workflow_dispatch` 手动运行 | 调用 `WRT-CORE.yml`，只编译 G7615A |
+| `ZWRT-G7615A.yml` | `workflow_dispatch` 手动运行 | 调用 `WRT-CORE.yml`，只编译 G7615A |
 | `WRT-CORE.yml` | 由主工作流通过 `workflow_call` 调用 | 安装依赖、克隆源码、更新 feeds、写入配置、下载并编译、打包发布、缓存滚动 |
 | `Auto-Clean.yml` | 每天北京时间 `21:13` 定时运行；可手动运行 | 删除旧 Release / Tag，仅保留最近 3 个 Release；删除 7 天前的 Workflow 运行记录 |
 | `Cache-Clean.yml` | 每周日北京时间 `20:12` 定时运行；可手动运行 | 执行 `gh cache delete --all` 清空全部 Actions 缓存 |
