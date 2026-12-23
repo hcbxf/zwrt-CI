@@ -48,3 +48,9 @@ jobs:
       WRT_PACKAGE: ${{ inputs.PACKAGE }}
       # 仅输出配置文件
       WRT_TEST: ${{ inputs.TEST || false }}
+      # 发布页刷机提示
+      WRT_NOTES: |
+        - `*-initramfs.itb` 为内存引导测试包，可通过串口 + TFTP 临时启动。
+        - `*-squashfs-sysupgrade.bin` 为持久化刷机包，G7615A 需先刷入 Syzygy U-Boot 后再刷写。
+        - 刷机前请先阅读 ZWRT 官方说明：https://github.com/fxfall/ZWRT/blob/next/docs/flashing/ttl-flash-g7615.md
+        - 若本次为“仅输出配置”测试运行，则发布包内仅包含配置文件。

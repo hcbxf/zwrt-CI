@@ -1,0 +1,8 @@
+# immortalwrt-wen G7615AV5:
+#   Target System : ZTE ZX279133 (Cortex-A53)                    -> CONFIG_TARGET_zx279133=y
+#   Subtarget     : ZTE ZX279133 Generic (AArch64)               -> CONFIG_TARGET_zx279133_generic=y
+#   Profile       : ZTE ZXHN G7615AV5 (Profile: zte_g7615av5)    -> CONFIG_TARGET_zx279133_generic_DEVICE_zte_g7615av5=y
+# Only this single device profile is built (no TARGET_MULTI_PROFILE).
+CONFIG_TARGET_zx279133=y
+CONFIG_TARGET_zx279133_generic=y
+CONFIG_TARGET_zx279133_generic_DEVICE_zte_g7615av5=y

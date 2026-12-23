@@ -40,6 +40,18 @@ on:
         required: false
         default: false
         type: boolean
+      WRT_NOTES:
+        required: false
+        default: ''
+        type: string
+      WRT_SSID_2G_SUFFIX:
+        required: false
+        default: '-2g'
+        type: string
+      WRT_SSID_5G_SUFFIX:
+        required: false
+        default: '-5g'
+        type: string
 
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -103,6 +115,7 @@ jobs:
 
           WRT_TARGET=$(grep -m 1 -oP '^CONFIG_TARGET_\K[^=_]+(?=\=y)' "./Config/$WRT_CONFIG.txt")
           WRT_SUBTARGET=$(grep -m 1 -oP "^CONFIG_TARGET_${WRT_TARGET}_\K[^=_]+(?=\=y)" "./Config/$WRT_CONFIG.txt")
+          WRT_PROFILE=$(grep -m 1 -oP '^CONFIG_TARGET_[^=]+_DEVICE_\K[^=]+(?==y)' "./Config/$WRT_CONFIG.txt")
           WRT_CACHE_SOURCE=${WRT_SOURCE//\//-}
           WRT_CACHE_BRANCH=${WRT_BRANCH//\//-}
           WRT_CACHE_TARGET="$WRT_TARGET-$WRT_SUBTARGET"
@@ -110,6 +123,8 @@ jobs:
 
           {
             echo "WRT_INFO=${WRT_SOURCE%%/*}"
+            echo "WRT_PROJECT=${WRT_SOURCE##*/}"
+            echo "WRT_PROFILE=$WRT_PROFILE"
             echo "WRT_MARK=${GITHUB_REPOSITORY%%/*}"
             echo "WRT_DATE=$(TZ=UTC-8 date +"%y.%m.%d-%H.%M.%S")"
             echo "WRT_CACHE_PREFIX=$WRT_CACHE_PREFIX"
@@ -292,9 +307,9 @@ jobs:
               [ -f "$FILE" ] || continue
               BASE=$(basename "$FILE")
               case "$BASE" in
-                *-zte_g7615a-*.itb|*-zte_g7615a-*.bin)
-                  SUFFIX="${BASE#*-zte_g7615a-}"
-                  cp -f "$FILE" "./upload/G7615A-${WRT_BRANCH}-${WRT_DATE}-${SUFFIX}"
+                *-${WRT_PROFILE}-*.itb|*-${WRT_PROFILE}-*.bin)
+                  SUFFIX="${BASE#*-${WRT_PROFILE}-}"
+                  cp -f "$FILE" "./upload/${WRT_CONFIG}-${WRT_BRANCH}-${WRT_DATE}-${SUFFIX}"
                   ;;
                 *)
                   cp -f "$FILE" "./upload/$BASE"
@@ -302,7 +317,7 @@ jobs:
               esac
             done
 
-            ( cd ./upload && sha256sum G7615A-* > SHA256SUMS )
+            ( cd ./upload && sha256sum "${WRT_CONFIG}"-* > SHA256SUMS )
           fi
 
           ls -lh ./upload
@@ -310,7 +325,7 @@ jobs:
       - name: Upload Firmware Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ZWRT-${{ env.WRT_CONFIG }}-${{ env.WRT_INFO }}-${{ env.WRT_DATE }}-${{ github.run_attempt }}
+          name: ${{ env.WRT_PROJECT }}-${{ env.WRT_CONFIG }}-${{ env.WRT_INFO }}-${{ env.WRT_DATE }}-${{ github.run_attempt }}
           path: ./wrt/upload/*
           retention-days: 7
 
@@ -320,7 +335,7 @@ jobs:
           tag_name: ${{ env.WRT_CONFIG }}-${{ env.WRT_INFO }}-${{ env.WRT_BRANCH }}-${{ env.WRT_HASH_SHORT }}-${{ env.WRT_DATE }}
           files: ./wrt/upload/*
           body: |
-            ZWRT 固件包 —— 仅编译 **ZTE ZXHN G7615A**（Profile：`zte_g7615a`）
+            ${{ env.WRT_PROJECT }} 固件包 —— 仅编译 **${{ env.WRT_CONFIG }}**（Profile：`${{ env.WRT_PROFILE }}`）
 
             源码：${{ env.WRT_REPO }}
             分支：${{ env.WRT_BRANCH }}
@@ -331,17 +346,14 @@ jobs:
             登录地址：${{ env.WRT_IP }}
             主机名：${{ env.WRT_NAME }}
             登录密码：${{ env.WRT_PW }}（仅作提示，固件默认无密码）
-            WiFi 名称：${{ env.WRT_SSID }}-2g / ${{ env.WRT_SSID }}-5g
+            WiFi 名称：${{ env.WRT_SSID }}${{ inputs.WRT_SSID_2G_SUFFIX }} / ${{ env.WRT_SSID }}${{ inputs.WRT_SSID_5G_SUFFIX }}
             WiFi 密码：${{ env.WRT_WORD }}
 
             内核版本：${{ env.WRT_KVER }}
             插件列表：${{ env.WRT_LIST }}
 
             ⚠️ 刷机提示：
-            - `*-initramfs.itb` 为内存引导测试包，可通过串口 + TFTP 临时启动。
-            - `*-squashfs-sysupgrade.bin` 为持久化刷机包，G7615A 需先刷入 Syzygy U-Boot 后再刷写。
-            - 刷机前请先阅读 ZWRT 官方说明：https://github.com/fxfall/ZWRT/blob/next/docs/flashing/ttl-flash-g7615.md
-            - 若本次为“仅输出配置”测试运行，则发布包内仅包含配置文件。
+            ${{ inputs.WRT_NOTES }}
 
   cache-rollover:
     name: Roll cache generations

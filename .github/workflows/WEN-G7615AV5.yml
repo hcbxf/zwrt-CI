@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: MIT
+
+# CI 项目：仅编译 immortalwrt-wen 的 ZTE ZXHN G7615AV5
+name: WEN-G7615AV5
+
+on:
+  # 手动编译
+  workflow_dispatch:
+    inputs:
+      PACKAGE:
+        description: '手动追加的软件包配置，每个包一行，如 CONFIG_PACKAGE_luci-app-ttyd=y'
+        required: false
+        type: string
+      TEST:
+        description: '仅输出配置文件，不编译固件'
+        default: false
+        required: false
+        type: boolean
+
+# CI 权限
+permissions: write-all
+
+# CI 任务
+jobs:
+  config:
+    name: G7615AV5
+    uses: ./.github/workflows/WRT-CORE.yml
+    with:
+      # 编译配置（Config/G7615AV5.txt）
+      WRT_CONFIG: G7615AV5
+      # 默认主机名
+      WRT_NAME: PonWrt-G7615AV5
+      # 默认 WIFI 名称前缀（实际 SSID 为 <前缀>-2.4G / <前缀>-5G）
+      WRT_SSID: PonWrt-G7615AV5
+      # 默认 WIFI 密码
+      WRT_WORD: 12345678
+      # 默认 LAN 地址
+      WRT_IP: 192.168.1.1
+      # 默认密码，仅作提示，修改无用
+      WRT_PW: 无
+      # 源码链接
+      WRT_REPO: https://github.com/czghzh/immortalwrt-wen.git
+      # 源码分支
+      WRT_BRANCH: master
+      # 源码名称
+      WRT_SOURCE: czghzh/immortalwrt-wen
+      # 手动追加的插件配置
+      WRT_PACKAGE: ${{ inputs.PACKAGE }}
+      # 仅输出配置文件
+      WRT_TEST: ${{ inputs.TEST || false }}
+      # 发布页刷机提示
+      WRT_NOTES: |
+        - `*-factory-ubi.bin` 为 UBI 工厂镜像，用于首次通过 BootWeb 刷入目标分区。
+        - `*-sysupgrade.bin` 为 Sysupgrade 升级包，可用于 LuCI / `sysupgrade` 在线保留配置升级。
+        - `*-initramfs-uImage.itb` 为内存启动调试镜像。
+        - 刷机有风险，请先完整阅读 [immortalwrt-wen](https://github.com/czghzh/immortalwrt-wen) 说明，并备份原厂校准与身份分区。
+        - 若本次为“仅输出配置”测试运行，则发布包内仅包含配置文件。
+      # 实际 SSID 后缀（immortalwrt-wen 为 -2.4G / -5G）
+      WRT_SSID_2G_SUFFIX: '-2.4G'
+      WRT_SSID_5G_SUFFIX: '-5G'
