@@ -105,12 +105,14 @@ CONFIG_TARGET_zte_zx279133=y
 CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615a=y
 ```
 
-`Config/G7615AV5.txt` 只包含以下三行目标配置，**请勿删除或改动为其他机型**：
+`Config/G7615AV5.txt` 包含以下目标配置，以及 immortalwrt-wen 必需的预编译 Rust 工具链选项（避免依赖上游 feeds 已移除的 `rust/host`；**请勿删除或改动为其他机型**）：
 
 ```text
 CONFIG_TARGET_zx279133=y
 CONFIG_TARGET_zx279133_generic=y
 CONFIG_TARGET_zx279133_generic_DEVICE_zte_g7615av5=y
+CONFIG_RUST_TOOLCHAINOPTS=y
+CONFIG_RUST_TOOLCHAIN_PREBUILT=y
 ```
 
 `Config/GENERAL.txt` 默认开启 `CONFIG_DEVEL=y`、`CONFIG_CCACHE=y`、`CONFIG_LUCI_LANG_zh_Hans=y`。ZWRT 的 `Config.in` 会在选中 G7615A 时自动启用 NPU/PON 驱动和独立 initramfs 相关配置；immortalwrt-wen 的 `target/linux/zx279133/image/generic.mk` 为 G7615AV5 预设了 PON、Wi-Fi、LuCI 等默认软件包，无需手动添加。
